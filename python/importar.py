@@ -64,7 +64,7 @@ def cargar_script_sql(ruta_sql: Path, destino: Path) -> None:
             conexion.commit()
         except sqlite3.Error as error:
             raise ValueError(
-                f"No se pudo ejecutar el .sql (debe ser compatible con SQLite): {error}"
+                f"No se pudo generar la matriz por falta de compatibilidad --> {error}"
             ) from None
 
 

@@ -100,12 +100,31 @@ def escribir_excel(ruta_plantilla, ruta_salida, selecciones: list) -> None:
             escritas.add(referencia)
             estilo = re.search(r'\ss="\d+"', coincidencia["atributos"])
             estilo = estilo[0] if estilo else ""
-            return f'<c r="{referencia}"{estilo}><v>{valores[referencia]}</v></c>'
+            valor = valores[referencia]
+            # Mantiene la celda y su estilo, pero evita imprimir ceros en la matriz.
+            contenido = f"<v>{valor}</v>" if valor else ""
+            return f'<c r="{referencia}"{estilo}>{contenido}</c>'
 
         hoja = re.sub(
             r'<c r="(?P<ref>[A-Z]+\d+)"(?P<atributos>[^>]*?)(?:/>|>.*?</c>)',
             reemplazar,
             plantilla.read(HOJA).decode("utf-8"),
+        )
+        # Las celdas de datos conservan proporción cuadrada: 4.5 de ancho de
+        # columna equivale aproximadamente a 27.4 puntos de alto en Excel.
+        hoja = re.sub(
+            r'(?<=defaultRowHeight=")[^"]+',
+            "27.4",
+            hoja,
+            count=1,
+        )
+        hoja = re.sub(
+            r'<cols>.*?</cols>',
+            '<cols><col min="1" max="1" width="9.6640625" customWidth="1"/>'
+            '<col min="2" max="2" width="33.44140625" customWidth="1"/>'
+            '<col min="3" max="73" width="4.5" customWidth="1"/></cols>',
+            hoja,
+            count=1,
         )
         # Si faltara alguna celda, el resultado quedaría incompleto.
         if len(escritas) != len(valores):
