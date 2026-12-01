@@ -6,6 +6,7 @@ datas = [
     (str(root / folder), folder)
     for folder in ("css", "js", "html", "resources")
 ]
+datas.append((str(root / "index.html"), "."))
 datas.append((str(root / "python" / "plantillas" / "matriz_sistemas.xlsx"), "python/plantillas"))
 
 a = Analysis(
