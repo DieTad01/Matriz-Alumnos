@@ -6,8 +6,8 @@ Usa el Excel original como plantilla y solo reemplaza los números de la hoja
 Uso:
     python python/exportar.py "matriz sistemas agodic26.xlsx" resultados.xlsx
 
-* Diagonal: alumnos que cursarán la materia.
-* Arriba de la diagonal: alumnos que cursarán ambas materias.
+* Diagonal: alumnos que pueden cursar la materia según su historial.
+* Arriba de la diagonal: alumnos que pueden cursar ambas materias.
 * Abajo de la diagonal: siempre 0.
 """
 
@@ -19,7 +19,8 @@ import sys
 import zipfile
 
 from algoritmo import generar_proyeccion_global
-from laya import decidir_carga
+from cargar_datos import CLAVES_RETICULA
+from database import EQUIVALENCIAS_MATERIAS
 
 # En la plantilla, la hoja "sistemas" es la primera.
 HOJA = "xl/worksheets/sheet1.xml"
@@ -37,14 +38,20 @@ def letra_columna(numero: int) -> str:
 
 def leer_posiciones(plantilla: zipfile.ZipFile) -> tuple[dict, int]:
     """Devuelve {clave: posición} y el total de materias de la plantilla."""
-    textos = [
-        "".join(t.text or "" for t in elemento.iter(NS + "t"))
-        for elemento in ElementTree.fromstring(plantilla.read("xl/sharedStrings.xml"))
-    ]
+    textos = []
+    if "xl/sharedStrings.xml" in plantilla.namelist():
+        textos = [
+            "".join(t.text or "" for t in elemento.iter(NS + "t"))
+            for elemento in ElementTree.fromstring(plantilla.read("xl/sharedStrings.xml"))
+        ]
     celdas = {}
     for celda in ElementTree.fromstring(plantilla.read(HOJA)).iter(NS + "c"):
         if celda.get("t") == "s":
             celdas[celda.get("r")] = textos[int(celda.find(NS + "v").text)].strip()
+        elif celda.get("t") == "inlineStr":
+            celdas[celda.get("r")] = "".join(
+                texto.text or "" for texto in celda.iter(NS + "t")
+            ).strip()
 
     posiciones = {}
     total = 0
@@ -56,6 +63,22 @@ def leer_posiciones(plantilla: zipfile.ZipFile) -> tuple[dict, int]:
         if encabezado:
             posiciones.setdefault(encabezado, total)
         total += 1
+    claves_catalogo = set(posiciones)
+    # Acepta las claves equivalentes que vienen de historiales anteriores.
+    for grupo in EQUIVALENCIAS_MATERIAS:
+        posiciones_existentes = [posiciones[clave] for clave in grupo if clave in posiciones]
+        if posiciones_existentes:
+            for clave in grupo:
+                posiciones.setdefault(clave, posiciones_existentes[0])
+    desconocidas = claves_catalogo - CLAVES_RETICULA
+    faltantes = CLAVES_RETICULA - claves_catalogo
+    if desconocidas or faltantes:
+        detalle = []
+        if desconocidas:
+            detalle.append("fuera de las retículas: " + ", ".join(sorted(desconocidas)))
+        if faltantes:
+            detalle.append("faltan: " + ", ".join(sorted(faltantes)))
+        raise ValueError("La plantilla no coincide con las retículas: " + "; ".join(detalle))
     return posiciones, total
 
 
@@ -141,11 +164,14 @@ def escribir_excel(ruta_plantilla, ruta_salida, selecciones: list) -> None:
 
 
 def exportar_proyeccion(ruta_plantilla, ruta_salida) -> int:
-    """Exporta la decisión de Laya de todos los alumnos. Devuelve cuántos son."""
+    """Exporta materias elegibles de todos los alumnos. Devuelve cuántos son."""
     proyecciones = generar_proyeccion_global()["proyecciones"]
     if not proyecciones:
         raise ValueError("No hay alumnos en la base de datos; no hay nada que exportar.")
-    selecciones = [decidir_carga(p["alumno"], p)["seleccion_laya"] for p in proyecciones]
+    selecciones = [
+        [materia["clave"] for materia in p["materias_elegibles"]]
+        for p in proyecciones
+    ]
     escribir_excel(ruta_plantilla, ruta_salida, selecciones)
     return len(proyecciones)
 

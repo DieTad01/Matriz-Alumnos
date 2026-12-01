@@ -35,13 +35,12 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('filas').replaceChildren(
             ...datos.resultados.map((r) => {
                 const fila = document.createElement('tr');
-                const pocos = r.creditos_totales < 20 ? ' (menos de 20)' : '';
                 fila.append(
                     crear('td', r.alumno.matricula),
                     crear('td', r.alumno.nombre),
                     crear('td', r.alumno.semestre_actual),
-                    crear('td', `${r.creditos_totales}${pocos}`),
-                    crear('td', r.seleccion_laya.join(', ') || 'Sin materias pendientes')
+                    crear('td', r.total_materias_elegibles),
+                    crear('td', r.materias_elegibles.join(', ') || 'Sin materias elegibles')
                 );
                 return fila;
             })

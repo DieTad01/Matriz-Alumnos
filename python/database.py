@@ -19,6 +19,17 @@ DIRECTORIO_PYTHON = Path(__file__).resolve().parent
 # El operador ``/`` une carpetas y nombres de archivo.
 RUTA_BASE_DATOS = DIRECTORIO_PYTHON / "data" / "alumnos.sqlite3"
 
+# Claves que representan la misma materia en fuentes distintas.
+EQUIVALENCIAS_MATERIAS = (
+    ("ACF0901", "ACF2301"),
+    ("ACT0000", "AC", "ACA"),
+    ("ACA0907", "ACH2307"),
+    ("SCC1023", "SCD1023"),
+    # En las retículas adjuntas aparecen con estas claves oficiales.
+    ("COH2405", "DAH2102"),  # Desarrollo de Aplicaciones Móviles
+    ("COC2403", "DAC2104"),  # Servicios en la Nube
+)
+
 ESQUEMA = """
 -- Hace que SQLite revise que las relaciones entre tablas sean correctas.
 PRAGMA foreign_keys = ON;
