@@ -1,11 +1,12 @@
-"""Inicia la aplicación local y abre el panel en el navegador predeterminado."""
+"""Inicia el servidor local dentro de una ventana de escritorio."""
 
+import ctypes
 import socket
 import threading
 import time
-import webbrowser
 
 import uvicorn
+import webview
 from main import app
 
 
@@ -18,28 +19,43 @@ def puerto_disponible() -> int:
 def main() -> None:
     puerto = puerto_disponible()
     servidor = uvicorn.Server(
-        uvicorn.Config(app, host="127.0.0.1", port=puerto, log_level="info")
+        uvicorn.Config(app, host="127.0.0.1", port=puerto, log_level="warning")
     )
     hilo = threading.Thread(target=servidor.run, daemon=True)
     hilo.start()
 
-    url = f"http://127.0.0.1:{puerto}/html/panel.html"
-    for _ in range(600):
-        if servidor.started:
-            webbrowser.open(url)
-            break
-        if not hilo.is_alive():
-            raise RuntimeError("No se pudo iniciar el servidor local.")
-        time.sleep(0.1)
-    else:
-        raise RuntimeError("El servidor local tardó demasiado en iniciar.")
-
     try:
-        while hilo.is_alive():
-            hilo.join(timeout=1)
-    except KeyboardInterrupt:
+        for _ in range(600):
+            if servidor.started:
+                break
+            if not hilo.is_alive():
+                raise RuntimeError("No se pudo iniciar el servidor local.")
+            time.sleep(0.1)
+        else:
+            raise RuntimeError("El servidor local tardó demasiado en iniciar.")
+
+        webview.create_window(
+            "Matriz Triangular",
+            f"http://127.0.0.1:{puerto}/html/panel.html",
+            width=1200,
+            height=800,
+            min_size=(900, 600),
+        )
+        # PyWebView bloquea descargas por defecto; habilita su diálogo Guardar como.
+        webview.settings["ALLOW_DOWNLOADS"] = True
+        webview.start()
+    finally:
         servidor.should_exit = True
+        hilo.join(timeout=5)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as error:
+        ctypes.windll.user32.MessageBoxW(
+            None,
+            f"No se pudo iniciar Matriz Triangular.\n\n{error}",
+            "Matriz Triangular",
+            0x10,
+        )

@@ -16,7 +16,9 @@ La compilación se realiza en una computadora Windows con Python instalado y con
 3. Cuando termine, comprime la carpeta `dist\MatrizTriangular` como ZIP y comparte ese archivo.
 4. En otra computadora Windows, la persona descomprime el ZIP y abre `MatrizTriangular.exe`.
 
-La aplicación abre el panel en el navegador predeterminado. La base local se guarda en `%LOCALAPPDATA%\MatrizTriangular\data`, fuera de la carpeta de la aplicación, para que las actualizaciones no borren los datos.
+La aplicación abre el panel en una ventana de escritorio, sin mostrar una terminal. Al cerrar esa ventana, también se detiene el servidor local. La ventana usa el runtime WebView2 de Microsoft Edge, que está disponible en la mayoría de las instalaciones actuales de Windows; si una computadora no lo tiene, hay que instalar el runtime de WebView2.
+
+La base local se guarda en `%LOCALAPPDATA%\MatrizTriangular\data`, fuera de la carpeta de la aplicación, para que las actualizaciones no borren los datos.
 
 ## Ejecutar durante el desarrollo
 
