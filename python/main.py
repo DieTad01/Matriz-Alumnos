@@ -2,6 +2,7 @@ from base64 import b64encode
 from contextlib import asynccontextmanager
 from pathlib import Path
 import sqlite3
+import sys
 import tempfile
 import zipfile
 
@@ -17,7 +18,10 @@ from database import inicializar_base_datos, obtener_conexion
 from importar import importar
 from laya import decidir_carga
 
-DIRECTORIO_PROYECTO = Path(__file__).resolve().parent.parent
+DIRECTORIO_PROYECTO = (
+    Path(sys._MEIPASS) if getattr(sys, "frozen", False)
+    else Path(__file__).resolve().parent.parent
+)
 PLANTILLA = DIRECTORIO_PROYECTO / "python" / "plantillas" / "matriz_sistemas.xlsx"
 TAMANO_MAXIMO_MB = 50
 TAMANO_MAXIMO = TAMANO_MAXIMO_MB * 1024 * 1024

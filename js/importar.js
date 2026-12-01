@@ -1,7 +1,8 @@
 // Sube la base de datos a la API y muestra los resultados.
 document.addEventListener('DOMContentLoaded', () => {
-    // Si la página no viene del servidor de la API, se usa su dirección local.
-    const API = location.port === '8000' ? '' : 'http://127.0.0.1:8000';
+    // En el ejecutable, interfaz y API comparten origen aunque el puerto sea dinámico.
+    // La dirección fija se conserva solo al abrir el HTML directamente desde disco.
+    const API = location.protocol === 'file:' ? 'http://127.0.0.1:8000' : '';
 
     const formulario = document.getElementById('form-importar');
     const entrada = document.getElementById('archivo');

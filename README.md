@@ -1,41 +1,27 @@
-# Matriz-Alumnos
-Proyecto de Fundamentos de Ingenieria de Software
+# Matriz Triangular
 
-# Tecnologias
-html
-js
-css
-python
+Aplicación local para generar matrices académicas desde archivos `.sql`, `.sqlite3`, `.sqlite` o `.db`.
 
-# Instalaciones del entorno virtual
-## Entorno virtual
-'''bash
-python -m venv venv
-'''
+## Crear la versión portable para Windows
 
-### Ejecutar actualizacion de pip
-'''bash
-python.exe -m pip install --upgrade pip
-'''
+La compilación se realiza en una computadora Windows con Python instalado y conexión a internet para descargar las dependencias. Las personas que reciban la versión compilada no necesitan instalar Python ni conectarse a internet para generar matrices.
 
-## Instalacion de dependecias
-'''bash
-python -m venv venv
-'''
+1. Abre PowerShell en la carpeta del proyecto.
+2. Ejecuta:
 
-## Instalacion de Extencion Editor DB
-SQLite3 Editor
+   ```powershell
+   .\crear_ejecutable_windows.ps1
+   ```
 
+3. Cuando termine, comprime la carpeta `dist\MatrizTriangular` como ZIP y comparte ese archivo.
+4. En otra computadora Windows, la persona descomprime el ZIP y abre `MatrizTriangular.exe`.
 
-1. Primer etapa
-La base SQLite se creó en [alumnos.sqlite3]. Su esquema contempla alumnos, intentos académicos, materias, retículas, especialidades y relaciones de prerrequisito. El historial permite registrar varios intentos por materia y separar calificación numérica de textual, como el código `ACA` de la boleta. 
+La aplicación abre el panel en el navegador predeterminado. La base local se guarda en `%LOCALAPPDATA%\MatrizTriangular\data`, fuera de la carpeta de la aplicación, para que las actualizaciones no borren los datos.
 
-También quedaron cargados el programa y las dos opciones de especialidad con sus versiones de retícula. 
+## Ejecutar durante el desarrollo
 
-Aún no cargué al alumno ni el catálogo completo de materias y flechas; así evitamos asumir equivalencias, como las claves distintas de Cálculo Diferencial. El archivo SQLite se excluye de Git para que los datos académicos que agreguemos después no se suban por accidente.
-
-2. Segunda etapa creamos [panel.html] y [index.html] que son la pagina principal y secundaria para la utilizacion de la aplicacion en general solo estetica.
-
-# Levantar servidor y acceder
+```powershell
 .\venv\Scripts\python.exe -m uvicorn main:app --app-dir python --port 8000
-http://127.0.0.1:8000/html/panel.html
+```
+
+Abre `http://127.0.0.1:8000/html/panel.html`.

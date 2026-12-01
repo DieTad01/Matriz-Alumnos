@@ -10,14 +10,16 @@ También agrega algunos datos iniciales para que la base no empiece vacía.
 from contextlib import contextmanager  # Permite usar una conexión con ``with``.
 from pathlib import Path  # Ayuda a construir rutas de archivos.
 import sqlite3  # Permite trabajar con bases de datos SQLite.
+import os
+import sys
 
 
 # ``__file__`` es este archivo. ``parent`` obtiene la carpeta ``python``.
-DIRECTORIO_PYTHON = Path(__file__).resolve().parent
-
-# La base se guardará dentro de ``python/data/alumnos.sqlite3``.
-# El operador ``/`` une carpetas y nombres de archivo.
-RUTA_BASE_DATOS = DIRECTORIO_PYTHON / "data" / "alumnos.sqlite3"
+if getattr(sys, "frozen", False):
+    DIRECTORIO_DATOS = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "MatrizTriangular" / "data"
+else:
+    DIRECTORIO_DATOS = Path(__file__).resolve().parent / "data"
+RUTA_BASE_DATOS = DIRECTORIO_DATOS / "alumnos.sqlite3"
 
 # Claves que representan la misma materia en fuentes distintas.
 EQUIVALENCIAS_MATERIAS = (
