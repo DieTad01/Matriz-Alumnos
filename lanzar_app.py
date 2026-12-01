@@ -41,6 +41,8 @@ def main() -> None:
             height=800,
             min_size=(900, 600),
         )
+        # PyWebView bloquea descargas por defecto; habilita su diálogo Guardar como.
+        webview.settings["ALLOW_DOWNLOADS"] = True
         webview.start()
     finally:
         servidor.should_exit = True
